@@ -1,6 +1,37 @@
 INSERT INTO public.userdetails(id, first_name, last_name, date_of_birth)
 VALUES ('1', 'Test', 'Test', '2025-10-24');
 
+INSERT INTO public.categories(user_id, name, type, icon, color)
+VALUES
+    ('1', 'Salary', 'INCOME', 'Briefcase', '#14B8A6'),
+    ('1', 'Housing', 'NEED', 'Home', '#4F46E5'),
+    ('1', 'Groceries', 'NEED', 'ShoppingCart', '#16A34A'),
+    ('1', 'Transportation', 'NEED', 'Car', '#0EA5E9'),
+    ('1', 'Dining', 'WANT', 'Utensils', '#F97316'),
+    ('1', 'Entertainment', 'WANT', 'Clapperboard', '#A855F7')
+ON CONFLICT (user_id, name) DO NOTHING;
+
+INSERT INTO public.budgets(user_id, category_id, year, month, amount, is_active, recurrence)
+SELECT '1',
+       category.id,
+       EXTRACT(YEAR FROM CURRENT_DATE)::INT,
+       EXTRACT(MONTH FROM CURRENT_DATE)::INT,
+       sample.amount,
+       TRUE,
+       'monthly'
+FROM (
+    VALUES
+        ('Housing', 18000.00::NUMERIC),
+        ('Groceries', 9000.00::NUMERIC),
+        ('Transportation', 5000.00::NUMERIC),
+        ('Dining', 6000.00::NUMERIC),
+        ('Entertainment', 3000.00::NUMERIC)
+) AS sample(category_name, amount)
+JOIN public.categories AS category
+    ON category.user_id = '1'
+   AND category.name = sample.category_name
+ON CONFLICT (user_id, category_id, year, month) DO NOTHING;
+
 DELETE FROM public.credit_card_details;
 DELETE FROM public.emi_account_details;
 DELETE FROM public.investment_account_details;
@@ -49,7 +80,11 @@ FROM public.accounts
 WHERE user_id = '1' AND display_name = 'Seed Friend';
 
 WITH sample_accounts AS (
-    SELECT account.id AS account_id, account.user_id, sample.start_balance, sample.current_balance
+    SELECT account.id AS account_id,
+           account.user_id,
+           account.type AS account_type,
+           sample.start_balance,
+           sample.current_balance
     FROM public.accounts account
     JOIN (
         VALUES
@@ -104,23 +139,43 @@ changes AS (
                ORDER BY created, snapshot_order
            ) AS previous_balance
     FROM balances
+),
+categorized AS (
+    SELECT changes.*,
+           CASE
+               WHEN previous_balance IS NULL THEN NULL
+               WHEN (
+                   account_type IN ('CREDIT_CARD', 'LOAN')
+                   AND account_balance < previous_balance
+               ) OR (
+                   account_type NOT IN ('CREDIT_CARD', 'LOAN')
+                   AND account_balance > previous_balance
+               ) THEN 'Salary'
+               ELSE 'Groceries'
+           END AS category_name
+    FROM changes
 )
 INSERT INTO public.transactions(
-    user_id, account_id, debit_credit, amount, description, created, account_balance, status
+    user_id, account_id, debit_credit, amount, category_id, description, created, account_balance, status
 )
-SELECT user_id,
-       account_id,
+SELECT categorized.user_id,
+       categorized.account_id,
        CASE
-           WHEN previous_balance IS NULL OR account_balance >= previous_balance THEN 'credit'
+           WHEN categorized.previous_balance IS NULL
+               OR categorized.account_balance >= categorized.previous_balance THEN 'credit'
            ELSE 'debit'
        END,
        CASE
-           WHEN previous_balance IS NULL THEN account_balance
-           ELSE ABS(account_balance - previous_balance)
+           WHEN categorized.previous_balance IS NULL THEN categorized.account_balance
+           ELSE ABS(categorized.account_balance - categorized.previous_balance)
        END,
-       'Test history: ' || description,
-       created,
-       account_balance,
+       category.id,
+       'Test history: ' || categorized.description,
+       categorized.created,
+       categorized.account_balance,
        'completed'
-FROM changes;
+FROM categorized
+LEFT JOIN public.categories AS category
+    ON category.user_id = categorized.user_id
+   AND category.name = categorized.category_name;
 
