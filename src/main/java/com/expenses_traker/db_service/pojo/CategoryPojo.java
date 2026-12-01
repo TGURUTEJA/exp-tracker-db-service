@@ -10,4 +10,5 @@ public class CategoryPojo {
     private String type;
     private String icon;
     private String color;
+    private Long budgetId;
 }

@@ -1,9 +1,11 @@
 package com.expenses_traker.db_service.Service;
 
 import com.expenses_traker.db_service.Entity.Budget;
+import com.expenses_traker.db_service.Entity.CategoryEntity;
 import com.expenses_traker.db_service.Exception.AppException;
 import com.expenses_traker.db_service.Exception.ErrorCode;
 import com.expenses_traker.db_service.Repository.BudgetRepo;
+import com.expenses_traker.db_service.Repository.CategoryRepo;
 import com.expenses_traker.db_service.pojo.BudgetPojo;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -16,6 +18,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class BudgetService {
     private final BudgetRepo budgetRepo;
+    private final CategoryRepo categoryRepo;
 
     // Create
     public Mono<Budget> createBudget(BudgetPojo budgetPojo) {
@@ -40,26 +43,39 @@ public class BudgetService {
             throw new AppException(ErrorCode.INVALID_INPUT, "Amount cannot be null");
         }
 
-        Budget budget = new Budget();
-        budget.setUserId(userId);
-        budget.setCategoryId(budgetPojo.getCategoryId());
-        budget.setYear(budgetPojo.getYear());
-        budget.setMonth(budgetPojo.getMonth());
-        budget.setAmount(budgetPojo.getAmount());
-        budget.setIsActive(budgetPojo.getIsActive() != null ? budgetPojo.getIsActive() : true);
-        budget.setRecurrence(budgetPojo.getRecurrence() != null ? budgetPojo.getRecurrence() : "monthly");
+        // Get category first
+        return categoryRepo.findByIdAndUserId(budgetPojo.getCategoryId(), userId)
+            .switchIfEmpty(Mono.error(new AppException(ErrorCode.INVALID_REFERENCE, "Category not found")))
+            .flatMap(category -> {
+                // Check if category already has a budget
+                if (category.getBudgetId() != null) {
+                    return Mono.error(new AppException(ErrorCode.RESOURCE_ALREADY_EXISTS, 
+                        "Category already has a budget. Use update to modify it."));
+                }
 
-        LocalDateTime now = LocalDateTime.now();
-        budget.setCreatedAt(now);
-        budget.setUpdatedAt(now);
+                // Create budget
+                Budget budget = new Budget();
+                budget.setUserId(userId);
+                budget.setCategoryId(budgetPojo.getCategoryId());
+                budget.setYear(budgetPojo.getYear());
+                budget.setMonth(budgetPojo.getMonth());
+                budget.setAmount(budgetPojo.getAmount());
+                budget.setIsActive(budgetPojo.getIsActive() != null ? budgetPojo.getIsActive() : true);
+                budget.setRecurrence(budgetPojo.getRecurrence() != null ? budgetPojo.getRecurrence() : "monthly");
+                budget.setType(category.getType());
 
-        return budgetRepo.existsByUserIdAndCategoryIdAndYearAndMonth(userId, budgetPojo.getCategoryId(), budgetPojo.getYear(), budgetPojo.getMonth())
-                .flatMap(exists -> {
-                    if (exists) {
-                        return Mono.error(new AppException(ErrorCode.RESOURCE_ALREADY_EXISTS, "Budget already exists for this user/category/period"));
-                    }
-                    return budgetRepo.save(budget);
-                });
+                LocalDateTime now = LocalDateTime.now();
+                budget.setCreatedAt(now);
+                budget.setUpdatedAt(now);
+
+                return budgetRepo.save(budget)
+                    .flatMap(savedBudget -> {
+                        // Update category with budget ID
+                        category.setBudgetId(savedBudget.getId());
+                        return categoryRepo.save(category)
+                            .thenReturn(savedBudget);
+                    });
+            });
     }
 
     // Get by ID with user ID validation

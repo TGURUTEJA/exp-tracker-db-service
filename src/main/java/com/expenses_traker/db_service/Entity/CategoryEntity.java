@@ -26,4 +26,7 @@ public class CategoryEntity {
 
     @Column("color")
     private String color;
+
+    @Column("budget_id")
+    private Long budgetId;
 }

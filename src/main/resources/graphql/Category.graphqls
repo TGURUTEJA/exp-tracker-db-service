@@ -9,8 +9,7 @@ type Category {
 
 enum CategoryType {
     INCOME
-    WANT
-    NEED
+    EXPENSE
 }
 
 

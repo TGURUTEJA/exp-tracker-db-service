@@ -4,11 +4,11 @@ VALUES ('1', 'Test', 'Test', '2025-10-24');
 INSERT INTO public.categories(user_id, name, type, icon, color)
 VALUES
     ('1', 'Salary', 'INCOME', 'Briefcase', '#14B8A6'),
-    ('1', 'Housing', 'NEED', 'Home', '#4F46E5'),
-    ('1', 'Groceries', 'NEED', 'ShoppingCart', '#16A34A'),
-    ('1', 'Transportation', 'NEED', 'Car', '#0EA5E9'),
-    ('1', 'Dining', 'WANT', 'Utensils', '#F97316'),
-    ('1', 'Entertainment', 'WANT', 'Clapperboard', '#A855F7')
+    ('1', 'Housing', 'EXPENSE', 'Home', '#4F46E5'),
+    ('1', 'Groceries', 'EXPENSE', 'ShoppingCart', '#16A34A'),
+    ('1', 'Transportation', 'EXPENSE', 'Car', '#0EA5E9'),
+    ('1', 'Dining', 'EXPENSE', 'Utensils', '#F97316'),
+    ('1', 'Entertainment', 'EXPENSE', 'Clapperboard', '#A855F7')
 ON CONFLICT (user_id, name) DO NOTHING;
 
 INSERT INTO public.budgets(user_id, category_id, year, month, amount, is_active, recurrence)

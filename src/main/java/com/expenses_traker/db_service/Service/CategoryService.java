@@ -20,7 +20,7 @@ public class CategoryService {
 
     private final CategoryRepo categoryRepo;
 
-    private static final Set<String> ALLOWED_TYPES = Set.of("INCOME", "WANT", "NEED");
+    private static final Set<String> ALLOWED_TYPES = Set.of("INCOME", "EXPENSE");
 
     public Mono<CategoryEntity> createCategory(CategoryPojo categoryPojo) {
 

@@ -32,6 +32,8 @@ public class Budget {
 
     private String recurrence;
 
+    private String type;
+
     @Column("created_at")
     private LocalDateTime createdAt;
 

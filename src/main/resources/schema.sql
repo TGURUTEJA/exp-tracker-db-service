@@ -19,9 +19,10 @@ CREATE TABLE IF NOT EXISTS categories (
     id BIGSERIAL PRIMARY KEY,
     user_id VARCHAR(50) NOT NULL,
     name VARCHAR(50) NOT NULL,
-    type VARCHAR(20) NOT NULL CHECK (type IN ('INCOME', 'WANT', 'NEED')),
+    type VARCHAR(20) NOT NULL CHECK (type IN ('INCOME', 'EXPENSE')),
     icon VARCHAR(50),
     color VARCHAR(20),
+    budget_id BIGINT,
     CONSTRAINT fk_category_user
         FOREIGN KEY (user_id)
         REFERENCES userDetails(id)
@@ -97,6 +98,7 @@ CREATE TABLE IF NOT EXISTS budgets (
     amount NUMERIC(12,2) NOT NULL,
     is_active BOOLEAN DEFAULT TRUE,
     recurrence VARCHAR(20) DEFAULT 'monthly',
+    type VARCHAR(20),
     created_at TIMESTAMP DEFAULT NOW(),
     updated_at TIMESTAMP DEFAULT NOW(),
     CONSTRAINT uq_budget UNIQUE (user_id, category_id, year, month),
