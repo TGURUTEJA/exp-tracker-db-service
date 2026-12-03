@@ -43,16 +43,10 @@ public class BudgetService {
             throw new AppException(ErrorCode.INVALID_INPUT, "Amount cannot be null");
         }
 
-        // Get category first
+        // Get category first to validate and get type
         return categoryRepo.findByIdAndUserId(budgetPojo.getCategoryId(), userId)
             .switchIfEmpty(Mono.error(new AppException(ErrorCode.INVALID_REFERENCE, "Category not found")))
             .flatMap(category -> {
-                // Check if category already has a budget
-                if (category.getBudgetId() != null) {
-                    return Mono.error(new AppException(ErrorCode.RESOURCE_ALREADY_EXISTS, 
-                        "Category already has a budget. Use update to modify it."));
-                }
-
                 // Create budget
                 Budget budget = new Budget();
                 budget.setUserId(userId);
@@ -68,13 +62,7 @@ public class BudgetService {
                 budget.setCreatedAt(now);
                 budget.setUpdatedAt(now);
 
-                return budgetRepo.save(budget)
-                    .flatMap(savedBudget -> {
-                        // Update category with budget ID
-                        category.setBudgetId(savedBudget.getId());
-                        return categoryRepo.save(category)
-                            .thenReturn(savedBudget);
-                    });
+                return budgetRepo.save(budget);
             });
     }
 

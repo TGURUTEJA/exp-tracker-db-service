@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
+import java.math.BigDecimal;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -48,6 +49,7 @@ public class CategoryService {
         entity.setType(type);
         entity.setIcon(categoryPojo.getIcon());
         entity.setColor(categoryPojo.getColor());
+        entity.setDefaultBudgetAmount(categoryPojo.getDefaultBudgetAmount());
 
         return categoryRepo.save(entity);
     }
@@ -82,6 +84,7 @@ public class CategoryService {
                     entity.setType(type);
                     entity.setIcon(pojo.getIcon());
                     entity.setColor(pojo.getColor());
+                    entity.setDefaultBudgetAmount(pojo.getDefaultBudgetAmount());
 
                     return Mono.just(entity);
                 })
@@ -137,6 +140,7 @@ public class CategoryService {
                     if (type != null) existing.setType(type);
                     if (input.getIcon() != null) existing.setIcon(input.getIcon());
                     if (input.getColor() != null) existing.setColor(input.getColor());
+                    if (input.getDefaultBudgetAmount() != null) existing.setDefaultBudgetAmount(input.getDefaultBudgetAmount());
 
                     return categoryRepo.save(existing);
                 });

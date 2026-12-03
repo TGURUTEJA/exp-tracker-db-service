@@ -22,7 +22,7 @@ CREATE TABLE IF NOT EXISTS categories (
     type VARCHAR(20) NOT NULL CHECK (type IN ('INCOME', 'EXPENSE')),
     icon VARCHAR(50),
     color VARCHAR(20),
-    budget_id BIGINT,
+    default_budget_amount NUMERIC(12,2),
     CONSTRAINT fk_category_user
         FOREIGN KEY (user_id)
         REFERENCES userDetails(id)

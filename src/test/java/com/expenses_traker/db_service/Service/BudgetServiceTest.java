@@ -17,7 +17,6 @@ import java.math.BigDecimal;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -37,26 +36,6 @@ class BudgetServiceTest {
     }
 
     @Test
-    void createBudget_rejectsCategoryThatAlreadyHasBudget() {
-        BudgetPojo pojo = new BudgetPojo();
-        pojo.setUserId("user123");
-        pojo.setCategoryId(5L);
-        pojo.setYear(2026);
-        pojo.setMonth(4);
-        pojo.setAmount(BigDecimal.valueOf(1000));
-
-        CategoryEntity category = new CategoryEntity();
-        category.setId(5L);
-        category.setUserId("user123");
-        category.setBudgetId(10L);
-        when(categoryRepo.findByIdAndUserId(5L, "user123")).thenReturn(Mono.just(category));
-
-        StepVerifier.create(budgetService.createBudget(pojo))
-                .expectErrorMessage("Category already has a budget. Use update to modify it.")
-                .verify();
-    }
-
-    @Test
     void createBudget_rejectsCategoryNotOwnedByUser() {
         BudgetPojo pojo = new BudgetPojo();
         pojo.setUserId("user123");
@@ -73,7 +52,7 @@ class BudgetServiceTest {
     }
 
     @Test
-    void createBudget_savesBudgetAndLinksCategoryWhenValid() {
+    void createBudget_savesBudgetWhenValid() {
         BudgetPojo pojo = new BudgetPojo();
         pojo.setUserId("user123");
         pojo.setCategoryId(5L);
@@ -92,7 +71,6 @@ class BudgetServiceTest {
             budget.setId(1L);
             return Mono.just(budget);
         });
-        when(categoryRepo.save(category)).thenReturn(Mono.just(category));
 
         StepVerifier.create(budgetService.createBudget(pojo))
                 .assertNext(budget -> {
@@ -101,9 +79,6 @@ class BudgetServiceTest {
                     assertEquals("NEED", budget.getType());
                 })
                 .verifyComplete();
-
-        assertEquals(1L, category.getBudgetId());
-        verify(categoryRepo).save(category);
     }
 
     @Test

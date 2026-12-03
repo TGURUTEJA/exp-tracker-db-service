@@ -1,0 +1,63 @@
+# Unified Category-Budget Type
+type CategoryBudget {
+    id: ID!
+    userId: String!
+    name: String!
+    type: CategoryType!
+    icon: String
+    color: String
+    defaultBudgetAmount: BigDecimal
+    budgets(year: Int, month: Int): [MonthlyBudget!]!
+    currentBudget: MonthlyBudget
+    budgetUtilization: BudgetUtilization
+}
+
+type MonthlyBudget {
+    id: ID!
+    categoryId: Int!
+    year: Int!
+    month: Int!
+    amount: BigDecimal!
+    spent: BigDecimal!
+    remaining: BigDecimal!
+    isActive: Boolean!
+    utilizationPercentage: Float!
+}
+
+type BudgetUtilization {
+    totalBudgeted: BigDecimal
+    totalSpent: BigDecimal
+    averageUtilization: Float
+}
+
+# Queries
+extend type Query {
+    categoriesWithBudgets(year: Int, month: Int): [CategoryBudget!]!
+    categoryBudget(id: ID!): CategoryBudget
+}
+
+# Mutations
+extend type Mutation {
+    createCategoryWithBudget(input: CategoryBudgetInput!): CategoryBudget!
+    updateCategoryBudget(id: ID!, input: CategoryBudgetInput!): CategoryBudget!
+    deleteCategoryBudget(id: ID!): Boolean!
+
+    setMonthlyBudget(categoryId: ID!, year: Int!, month: Int!, amount: BigDecimal!): MonthlyBudget!
+    updateMonthlyBudget(budgetId: ID!, amount: BigDecimal!): MonthlyBudget!
+    removeMonthlyBudget(budgetId: ID!): Boolean!
+}
+
+input CategoryBudgetInput {
+    name: String!
+    type: CategoryType!
+    icon: String
+    color: String
+    defaultBudgetAmount: BigDecimal
+    initialBudget: InitialBudgetInput
+}
+
+input InitialBudgetInput {
+    year: Int!
+    month: Int!
+    amount: BigDecimal!
+}

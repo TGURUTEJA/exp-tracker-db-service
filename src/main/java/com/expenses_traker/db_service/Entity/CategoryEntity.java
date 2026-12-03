@@ -5,6 +5,8 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.relational.core.mapping.Table;
 import org.springframework.data.relational.core.mapping.Column;
 
+import java.math.BigDecimal;
+
 @Data
 @Table("categories")
 public class CategoryEntity {
@@ -27,6 +29,6 @@ public class CategoryEntity {
     @Column("color")
     private String color;
 
-    @Column("budget_id")
-    private Long budgetId;
+    @Column("default_budget_amount")
+    private BigDecimal defaultBudgetAmount;
 }

@@ -35,12 +35,14 @@ public class CategoryGraphQLController {
 
     @QueryMapping
     public Mono<List<CategoryEntity>> getCategoriesByUserId(@Argument String userId) {
-        return categoryService.getAllCategoriesByUserId(userId);
+        return categoryService.getAllCategoriesByUserId(userId)
+                .defaultIfEmpty(List.of());
     }
 
     @QueryMapping
     public Mono<List<CategoryEntity>> getAllCategories() {
-        return categoryService.getAllCategories();
+        return categoryService.getAllCategories()
+                .defaultIfEmpty(List.of());
     }
 
     @MutationMapping

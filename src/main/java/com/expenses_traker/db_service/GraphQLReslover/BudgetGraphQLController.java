@@ -13,6 +13,11 @@ import reactor.core.publisher.Mono;
 import java.math.BigDecimal;
 import java.util.List;
 
+/**
+ * @deprecated This GraphQL controller is deprecated. Prefer using the unified GraphQL schema
+ * through the gateway or direct schema stitching. Migration to the new schema planned.
+ */
+@Deprecated
 @Controller
 @RequiredArgsConstructor
 public class BudgetGraphQLController {

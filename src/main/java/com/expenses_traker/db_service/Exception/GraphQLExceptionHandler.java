@@ -40,8 +40,12 @@ public class GraphQLExceptionHandler extends DataFetcherExceptionResolverAdapter
                     .build();
         }
 
+        String message = ex != null ? ex.getMessage() : "Something went wrong";
+        if (message == null || message.isBlank()) {
+            message = "Something went wrong";
+        }
         return GraphqlErrorBuilder.newError(env)
-                .message("Something went wrong")
+                .message(message)
                 .extensions(Map.of("code", ErrorCode.INTERNAL_ERROR.getCode()))
                 .build();
     }
